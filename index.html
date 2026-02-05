@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Will you be my Valentine?</title>
+
+  <!-- iOS Fullscreen / Web App -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DP 💖 DP">
+
+  <!-- Custom home screen icon (DP ♥ DP) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'>
+  <rect width='180' height='180' rx='40' fill='%23ff3b7a'/>
+  <text x='90' y='85' text-anchor='middle' font-size='42'
+        fill='white' font-family='-apple-system, BlinkMacSystemFont, sans-serif'
+        font-weight='700'>DP</text>
+  <text x='90' y='120' text-anchor='middle' font-size='28'
+        fill='white'>♥</text>
+  <text x='90' y='155' text-anchor='middle' font-size='42'
+        fill='white' font-family='-apple-system, BlinkMacSystemFont, sans-serif'
+        font-weight='700'>DP</text>
+</svg>">
+
+  <style>
+    :root {
+      --bg1: #ffd6e7;
+      --bg2: #ffeef6;
+      --card: #ffffffcc;
+      --yes: #ff3b7a;
+      --yesHover: #ff1f68;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      font-family: system-ui, sans-serif;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    .card {
+      width: min(720px, 92vw);
+      padding: 26px 22px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      text-align: center;
+      box-shadow: 0 18px 60px rgba(0,0,0,.15);
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 44px);
+      margin: 12px 0 14px;
+    }
+
+    .button-zone {
+      position: relative;
+      width: min(520px, 92%);
+      height: 170px;
+      margin: 10px auto 0;
+      touch-action: none; /* IMPORTANT for iPhone */
+    }
+
+    button {
+      position: absolute;
+      padding: 16px 24px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,.14);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .12s ease, background .12s ease;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+    }
+
+    #yesBtn {
+      background: var(--yes);
+      color: #fff;
+      left: 33%;
+    }
+    #yesBtn:hover { background: var(--yesHover); }
+
+    #noBtn {
+      background: #e5e7eb;
+      color: #111827;
+      left: 67%;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 13px;
+      opacity: .7;
+    }
+
+    .gif {
+      width: min(260px, 90vw);
+      display: block;
+      margin: 14px auto 0;
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.14);
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .love-more {
+      margin-top: 14px;
+      font-size: 14px;
+      opacity: .75;
+    }
+
+    @media (display-mode: standalone) {
+      body { overscroll-behavior: none; }
+    }
+
+    @keyframes pop {
+      from { transform: scale(.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .pop { animation: pop .35s ease; }
+
+    /* Floating hearts layer */
+    #heartsLayer{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 9999;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -40px;
+      font-size: 28px;
+      opacity: 0.95;
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,.15));
+      animation: floatUp var(--dur) linear forwards;
+      transform: translateX(0) scale(var(--scale)) rotate(var(--rot));
+      will-change: transform, opacity;
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translate(var(--x), 0) scale(var(--scale)) rotate(var(--rot)); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translate(calc(var(--x) + var(--drift)), calc(-1 * var(--rise))) scale(var(--scale)) rotate(calc(var(--rot) + 40deg)); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- floating hearts on top of everything -->
+  <div id="heartsLayer" aria-hidden="true"></div>
+
+  <main class="card">
+    <!-- SCREEN 1 -->
+    <section id="screen1" class="screen active">
+      <h1>Hey Butki… will you be my Valentine? 🥺🌹</h1>
+
+      <section class="button-zone" id="zone">
+        <button id="yesBtn">Yes</button>
+        <button id="noBtn">No</button>
+      </section>
+
+      <div class="hint" id="hint">Butki… “No” isn’t really an option 😈</div>
+
+      <p class="love-more">I love you more 💗</p>
+    </section>
+
+    <!-- SCREEN 2 (NEXT THING AFTER YES) -->
+    <section id="screen2" class="screen">
+      <h1 class="pop">YAY! 💖 I love you, Butki!</h1>
+
+      <img
+        class="gif pop"
+        src="https://media.tenor.com/m9XCWCOJacgAAAAj/tkthao219-bubududu.gif"
+        alt="BubuDudu gif"
+        loading="lazy"
+      />
+
+      <p class="love-more pop">I love you more 💗</p>
+    </section>
+  </main>
+
+  <!-- Romantic background music + heartbeat -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="https://assets.mixkit.co/music/preview/mixkit-romantic-soft-piano-219.mp3" type="audio/mpeg">
+  </audio>
+
+  <audio id="heartbeat" loop preload="auto">
+    <source src="https://assets.mixkit.co/sfx/preview/mixkit-heartbeat-loop-1184.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const zone = document.getElementById("zone");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn  = document.getElementById("noBtn");
+    const hint   = document.getElementById("hint");
+
+    const screen1 = document.getElementById("screen1");
+    const screen2 = document.getElementById("screen2");
+
+    /* ---------- FLOATING HEARTS ---------- */
+    const heartsLayer = document.getElementById("heartsLayer");
+
+    function rand(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function spawnHeart() {
+      const el = document.createElement("div");
+      el.className = "heart";
+      el.textContent = Math.random() < 0.18 ? "💗" : (Math.random() < 0.5 ? "💖" : "💘");
+
+      const x = rand(0, window.innerWidth);
+      const drift = rand(-70, 70);
+      const rise = rand(540, 920);
+      const dur = rand(2.5, 3.9);
+      const scale = rand(0.75, 1.25);
+      const rot = rand(-20, 20);
+
+      el.style.left = x + "px";
+      el.style.setProperty("--x", "0px");
+      el.style.setProperty("--drift", drift + "px");
+      el.style.setProperty("--rise", rise + "px");
+      el.style.setProperty("--dur", dur + "s");
+      el.style.setProperty("--scale", scale);
+      el.style.setProperty("--rot", rot + "deg");
+
+      heartsLayer.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000 + 250);
+    }
+
+    function heartsBurst(seconds = 2.6) {
+      const end = Date.now() + seconds * 1000;
+      const timer = setInterval(() => {
+        for (let i = 0; i < 7; i++) spawnHeart();
+        if (Date.now() > end) clearInterval(timer);
+      }, 170);
+    }
+
+    /* ---------- YES BUTTON GROWS when NO runs ---------- */
+    let yesScale = 1;
+    function growYes() {
+      yesScale = Math.min(2.2, yesScale + 0.08);
+      yesBtn.style.transform = `translate(-50%, -50%) scale(${yesScale})`;
+    }
+
+    /* ---------- NO BUTTON RUNS AWAY ---------- */
+    function clamp(n, min, max) {
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function initNoPosition() {
+      const z = zone.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      const newLeft = clamp(z.width * 0.68 - b.width / 2, 0, z.width - b.width);
+      const newTop  = clamp(z.height * 0.50 - b.height / 2, 0, z.height - b.height);
+
+      noBtn.style.left = newLeft + "px";
+      noBtn.style.top  = newTop + "px";
+      noBtn.style.transform = "none";
+    }
+
+    function moveNo(px, py) {
+      const z = zone.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      let dx = (b.left + b.width / 2) - px;
+      let dy = (b.top + b.height / 2) - py;
+      let mag = Math.hypot(dx, dy) || 1;
+      dx /= mag; dy /= mag;
+
+      let curLeft = b.left - z.left;
+      let curTop  = b.top  - z.top;
+
+      let newLeft = curLeft + dx * 160;
+      let newTop  = curTop  + dy * 160;
+
+      newLeft = clamp(newLeft, 0, z.width - b.width);
+      newTop  = clamp(newTop, 0, z.height - b.height);
+
+      noBtn.style.left = newLeft + "px";
+      noBtn.style.top  = newTop + "px";
+      noBtn.style.transform = "none";
+
+      growYes();
+    }
+
+    initNoPosition();
+    window.addEventListener("resize", () => setTimeout(initNoPosition, 0));
+    window.addEventListener("orientationchange", () => setTimeout(initNoPosition, 200));
+
+    function handlePointer(e) {
+      const b = noBtn.getBoundingClientRect();
+      const d = Math.hypot(
+        (b.left + b.width / 2) - e.clientX,
+        (b.top + b.height / 2) - e.clientY
+      );
+      if (d < 150) moveNo(e.clientX, e.clientY);
+    }
+
+    zone.addEventListener("pointermove", handlePointer);
+    zone.addEventListener("pointerdown", handlePointer);
+
+    noBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      moveNo(e.clientX, e.clientY);
+    });
+    noBtn.addEventListener("click", (e) => e.preventDefault());
+
+    /* ---------- YES CLICK: next screen + audio + hearts ---------- */
+    yesBtn.addEventListener("click", () => {
+      screen1.classList.remove("active");
+      screen2.classList.add("active");
+
+      heartsBurst(2.8);
+
+      const music = document.getElementById("bgMusic");
+      const heart = document.getElementById("heartbeat");
+
+      music.volume = 0;
+      heart.volume = 0;
+
+      music.play().catch(() => {});
+      heart.play().catch(() => {});
+
+      let vol = 0;
+      const fadeIn = setInterval(() => {
+        vol += 0.02;
+        if (vol >= 0.35) {
+          music.volume = 0.35;
+          heart.volume = 0.12;
+          clearInterval(fadeIn);
+        } else {
+          music.volume = vol;
+          heart.volume = vol * 0.35;
+        }
+      }, 120);
+    });
+  </script>
+</body>
+</html>
